@@ -1,0 +1,13 @@
+fastapi
+pydantic
+sqlalchemy
+python-jose[cryptography]
+pwdlib[argon2]
+bcrypt
+uvicorn[standard]
+alembic
+pytest
+httpx
+python-multipart
+python-dotenv
+psycopg[binary]

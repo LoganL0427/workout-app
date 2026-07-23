@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/POSTGRES INSTRUCTIONS
+*.db
+.DS_Store

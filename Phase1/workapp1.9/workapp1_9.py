@@ -1,0 +1,314 @@
+# Migrating from SQLite to PostgreSQL
+# Change file versions in this file, test_workouts, conftest, AND MIGRATIONS between versions
+from fastapi import FastAPI, HTTPException, Depends
+
+from database import engine, Base, get_db
+from models import Workout, User, WorkoutExercise, ExerciseSet
+from schemas import (WorkoutCreate, WorkoutResponse, WorkoutUpdate, UserCreate, UserResponse, UserLogin, LoginResponse, WorkoutExerciseUpdate, WorkoutExerciseResponse,
+                     WorkoutExerciseCreate, ExerciseSetCreate, ExerciseSetResponse, ExerciseSetUpdate)
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
+
+from fastapi.security import OAuth2PasswordRequestForm
+from security import hash_password, verify_password, create_access_token, get_current_user
+
+api = FastAPI()
+
+# Base.metadata.create_all(bind=engine) This line is commented out because we are now using Alembic for database migrations. 
+# Alembic will handle the creation and updating of database tables based on the models defined in models.py.
+
+@api.get('/workouts/{workout_id}', response_model=WorkoutResponse)
+def view_single_workout(workout_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    workout = db.execute(select(Workout).where(Workout.id == workout_id, 
+                                               Workout.user_id == current_user.id)
+                                               ).scalar_one_or_none()
+
+    if workout is None:
+        raise HTTPException(status_code=404, detail="Workout not found.")
+    
+    return workout
+
+@api.post('/workouts', response_model=WorkoutResponse)
+def create_workout(workout: WorkoutCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    new_workout = Workout(
+        workout_type=workout.workout_type,
+        notes=workout.notes,
+        user_id=current_user.id
+    )
+
+    for exercise_data in workout.exercises:
+        new_exercise = WorkoutExercise(
+            exercise_name = exercise_data.exercise_name,
+            position = exercise_data.position
+        )
+
+        for set_data in exercise_data.sets:
+            new_set = ExerciseSet(
+                set_number = set_data.set_number,
+                reps = set_data.reps,
+                weight = set_data.weight,
+                rpe = set_data.rpe
+            )
+
+            new_exercise.sets.append(new_set)
+
+        new_workout.exercises.append(new_exercise)
+    
+    db.add(new_workout)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Invalid duplicate set number or positionf")
+    db.refresh(new_workout)
+    
+    return new_workout
+
+@api.get('/workouts', response_model=list[WorkoutResponse])
+def view_workouts(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    # Session is the type hint.
+    # Depends(get_db) tells FastAPI to create and inject a database session.
+    
+    workouts = db.execute(select(Workout).where(Workout.user_id == current_user.id)).scalars().all()
+    # Could also do workouts = current_user.workouts, but this is more explicit and shows the query being made.
+    # This also returns an empty list automatically if no workouts are logged.
+
+    sorted_workouts = sorted(workouts, key=lambda w: w.date, reverse=True)
+
+    return sorted_workouts
+
+@api.delete('/workouts/{workout_id}', response_model=WorkoutResponse)
+def delete_workout(workout_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    workout = db.execute(select(Workout).where(Workout.id == workout_id,
+                                               Workout.user_id == current_user.id
+                                               )).scalar_one_or_none()
+
+    if workout is None:
+        raise HTTPException(status_code=404, detail="Workout not found.")
+    
+    db.delete(workout)
+    db.commit()
+
+    return workout
+
+@api.patch('/workouts/{workout_id}', response_model=WorkoutResponse)
+def edit_workout(workout_id: str, updated_workout: WorkoutUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+
+    workout = db.execute(select(Workout).where(Workout.id == workout_id,
+                                               Workout.user_id == current_user.id
+                                               )).scalar_one_or_none()
+    
+    if workout is None:
+        raise HTTPException(status_code=404, detail="Workout not found")
+
+    if updated_workout.workout_type is not None:
+        workout.workout_type = updated_workout.workout_type
+    if 'notes' in updated_workout.model_fields_set: 
+        workout.notes = updated_workout.notes
+    if updated_workout.date is not None:
+        workout.date = updated_workout.date
+
+    db.commit()
+    return workout
+
+@api.post('/users', response_model=UserResponse)
+def create_user(user: UserCreate, db: Session = Depends(get_db)):
+
+    if db.execute(select(User).where(User.username == user.username)).scalar_one_or_none() is not None:
+        raise HTTPException(status_code=409, detail="Username taken")
+    
+    if db.execute(select(User).where(User.email == user.email)).scalar_one_or_none() is not None:
+        raise HTTPException(status_code=409, detail="Email taken")
+
+    hashed_password = hash_password(user.password)
+
+    new_user = User(
+        username = user.username,
+        hashed_password = hashed_password,
+        email = user.email
+    )
+
+    db.add(new_user)
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback() # rollback means to undo the changes made to the database in the current transaction. 
+                      # This is necessary because if an IntegrityError occurs, it means that the database is in an 
+                      # inconsistent state and we need to revert back to the previous state before the transaction began.
+        raise HTTPException(status_code=409, detail="Username or email already exists")
+    
+    db.refresh(new_user)
+
+    return new_user
+
+@api.post('/login', response_model=LoginResponse)
+def user_login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    found_account = db.execute(select(User).where(User.username == form_data.username)).scalar_one_or_none()
+
+    if found_account is None:
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+
+    password_valid = verify_password(form_data.password, found_account.hashed_password)
+
+    if not password_valid:
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+
+    if found_account.hashed_password.startswith("$2"):
+        found_account.hashed_password = hash_password(form_data.password)
+        db.commit() # We altered the values inside the ORM model, so we have to save (commit) them.
+
+    token = create_access_token(found_account.id)
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
+
+@api.patch('/workout-exercises/{exercise_id}', response_model=WorkoutExerciseResponse)
+def edit_exercise(exercise_id: str, updated_exercise: WorkoutExerciseUpdate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    found_exercise = db.execute(select(WorkoutExercise).join(Workout).where(
+        WorkoutExercise.id == exercise_id,
+        Workout.user_id == current_user.id
+        )).scalar_one_or_none()
+    # .join(Workout) is used to join the WorkoutExercise table with the Workout table so that we can access the user_id of the workout that the exercise belongs to.
+    if found_exercise is None:
+        raise HTTPException(status_code=404, detail="Exercise not found.")
+    
+    if updated_exercise.exercise_name is not None:
+        found_exercise.exercise_name = updated_exercise.exercise_name
+    if updated_exercise.position is not None:
+        found_exercise.position = updated_exercise.position
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Duplicate position not allowed.")
+    
+    return found_exercise
+
+@api.delete('/workout-exercises/{exercise_id}', response_model=WorkoutExerciseResponse)
+def delete_exercise(exercise_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    found_exercise = db.execute(select(WorkoutExercise).join(Workout).where(
+        WorkoutExercise.id == exercise_id,
+        Workout.user_id == current_user.id
+    )).scalar_one_or_none()
+
+    if found_exercise is None:
+        raise HTTPException(status_code=404, detail="Exercise not found.")
+    
+    db.delete(found_exercise)
+    db.commit()
+
+    return found_exercise
+
+@api.patch('/exercise-sets/{set_id}', response_model=ExerciseSetResponse)
+def edit_set(set_id: str, updated_set: ExerciseSetUpdate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    found_set = db.execute(select(ExerciseSet).join(WorkoutExercise).join(Workout).where(
+        ExerciseSet.id == set_id,
+        Workout.user_id == current_user.id
+    )).scalar_one_or_none()
+
+    if found_set is None:
+        raise HTTPException(status_code=404, detail="Set not found.")
+    
+    if updated_set.set_number is not None:
+        found_set.set_number = updated_set.set_number
+    if updated_set.reps is not None:
+        found_set.reps = updated_set.reps
+    if 'rpe' in updated_set.model_fields_set: 
+        # model_fields_set is a set of the fields that were provided in the request body. This allows us to distinguish between a field that was 
+        # not provided (and should not be updated) and a field that was provided with a value of None (which should be updated to None).
+        # aka it determines if the user entered null as a value or left the field empty. If we just check "is not None", the two are indistinguishable
+        found_set.rpe = updated_set.rpe
+    if 'weight' in updated_set.model_fields_set:
+        found_set.weight = updated_set.weight
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Duplicate set number not allowed")
+    
+    return found_set
+
+@api.delete('/exercise-sets/{set_id}', response_model=ExerciseSetResponse)
+def delete_set(set_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    found_set = db.execute(select(ExerciseSet).join(WorkoutExercise).join(Workout).where(
+        ExerciseSet.id == set_id,
+        Workout.user_id == current_user.id
+    )).scalar_one_or_none()
+
+    if found_set is None:
+        raise HTTPException(status_code=404, detail="Set not found.")
+    
+    db.delete(found_set)
+    db.commit()
+
+    return found_set
+
+@api.post('/workouts/{workout_id}/exercises', response_model=WorkoutExerciseResponse)
+def add_exercise_to_workout(workout_id: str, exercise: WorkoutExerciseCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    workout = db.execute(select(Workout).where(
+        Workout.id == workout_id,
+        Workout.user_id == current_user.id
+    )).scalar_one_or_none()
+
+    if workout is None:
+        raise HTTPException(status_code=404, detail="Workout not found")
+    
+    new_exercise = WorkoutExercise( 
+        exercise_name = exercise.exercise_name,
+        position = exercise.position,
+        workout_id = workout.id
+    )
+    # You have to change exercise into an SQL object because the exercise object is a Pydantic model, not an SQLAlchemy model. 
+    # The SQLAlchemy model is what we use to interact with the database. This means we cannot add Pydantic models with db.add() or use .append()
+    
+    for set_data in exercise.sets:
+        new_set = ExerciseSet(
+            set_number = set_data.set_number,
+            reps = set_data.reps,
+            weight = set_data.weight,
+            rpe = set_data.rpe
+        )
+        new_exercise.sets.append(new_set)
+
+    db.add(new_exercise)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Duplicate position or set number.")
+    
+    return new_exercise
+
+@api.post('/workout-exercises/{exercise_id}/sets', response_model=ExerciseSetResponse)
+def add_set_to_exercise(exercise_id: str, set_data: ExerciseSetCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    exercise = db.execute(select(WorkoutExercise).join(Workout).where(
+        WorkoutExercise.id == exercise_id,
+        Workout.user_id == current_user.id
+    )).scalar_one_or_none()
+
+    if exercise is None:
+        raise HTTPException(status_code=404, detail="Exercise not found.")
+    
+    new_set = ExerciseSet(
+        set_number = set_data.set_number,
+        reps = set_data.reps,
+        weight = set_data.weight,
+        rpe = set_data.rpe,
+        workout_exercise_id = exercise.id
+    )
+
+    db.add(new_set)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Duplicate set number")
+    
+    return new_set
