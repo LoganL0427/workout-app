@@ -1,6 +1,7 @@
-# Migrating from SQLite to PostgreSQL
+# Uploading to git and github and creating necessary files such as README
 # Change file versions in this file, test_workouts, conftest, AND MIGRATIONS between versions
 from fastapi import FastAPI, HTTPException, Depends
+from fastapi.middleware.cors import CORSMiddleware
 
 from database import engine, Base, get_db
 from models import Workout, User, WorkoutExercise, ExerciseSet
@@ -16,8 +17,17 @@ from security import hash_password, verify_password, create_access_token, get_cu
 
 api = FastAPI()
 
-# Base.metadata.create_all(bind=engine) This line is commented out because we are now using Alembic for database migrations. 
-# Alembic will handle the creation and updating of database tables based on the models defined in models.py.
+# CORS controls which browser-based frontend origins may read API responses.
+# Authentication and ownership checks still decide whether requests may access data.
+
+api.add_middleware(
+    CORSMiddleware, # Using CORS as chosen middleware
+    allow_origins=["http://localhost:5174",
+                   "http://localhost:5173"], # Allows only our frontend to read API responses
+    allow_credentials=False, # Tells browser to not send cookies/http authentication because jwt handles this in authorization header
+    allow_methods=['*'], # Allows frontend to use every method (GET, POST, PATCH, DELETE, PUT, etc)
+    allow_headers=['*'], # Allows every header from approved frontend (authorization, content-type, etc)
+)
 
 @api.get('/workouts/{workout_id}', response_model=WorkoutResponse)
 def view_single_workout(workout_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):

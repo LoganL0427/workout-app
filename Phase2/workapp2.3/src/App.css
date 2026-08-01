@@ -1,0 +1,233 @@
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  margin: 3rem auto;
+  width: calc(100% - 2rem);
+  max-width: 30rem;
+  padding: 2rem;
+  border: 1px solid var(--border);
+  /* var(--value) just sets it to a value defined in a css file. It is not a variable predefined in css. */
+  border-radius: 0.75rem;
+}
+
+.auth-form input {
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.auth-form button {
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font: inherit;
+  /* inherits the font of the rest of the page */
+}
+
+.primary-button, .log-workout-button {
+  background: var(--accent);
+  color: white;
+}
+
+.primary-button:hover, .log-workout-button:hover {
+  opacity: 0.9;
+  /* Hover effect without changing the color */
+}
+
+.secondary-button {
+  align-self: center;
+  margin-top: 1rem;
+  /* Allows us to push this button down toward the bottom of the screen */
+  padding: 0.5rem 0.75rem;
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.error-message {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  color: #b91c1c;
+  background: #fee2e2;
+  font-weight: 600;
+  /* Semi bold weight */
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: calc(100% - 2rem);
+  max-width: 48rem;
+  margin: 3rem auto;
+  text-align: left;
+}
+
+.workout-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  /* repeat(2, ...) means to repeat this column definition twice. 1fr means 1 equal fraction of available space, so each column takes up half of the space */
+}
+
+.workout-card {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--code-bg);
+}
+
+@media (max-width: 640px) {
+
+  /* For phones, we change workouts from being displayed in two columns to a single column */
+  .workout-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.log-workout-button {
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.logout-button {
+  align-self: flex-start;
+  /* Sets the button in the top left edge of the dashboard */
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text-h);
+  font: inherit;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  background: var(--accent-bg);
+}
+
+.workout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: calc(100% - 2rem);
+  max-width: 40rem;
+  margin: 3rem auto;
+  /* We can't use align-self: center because this form isn't a child inside another flex container */
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  text-align: left;
+}
+
+.exercise-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--code-bg);
+}
+
+.set-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: var(--bg);
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+}
+
+.workout-form button {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font: inherit;
+  cursor: pointer;
+  background: var(--accent-bg);
+}
+
+.workout-form .primary-button {
+  background: var(--accent);
+  color: white;
+}
+
+.add-button {
+  align-self: flex-start;
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.remove-button {
+  align-self: flex-start;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-color: #fecaca;
+}
+
+.back-button {
+  align-self: flex-start;
+  color: var(--text-h);
+  background: transparent;
+  border-color: var(--border);
+}
+
+.workout-form input {
+  padding: 0.75rem;
+  font-size: 1rem;
+  color: var(--text-h);
+  background: var(--bg);
+  border-color: var(--border);
+  border: 2px solid var(--accent-border);
+  border-radius: 0.75rem;
+}
+
+.workout-form input:focus {
+  outline: 2px solid var(--accent);
+}
+
+.workout-form label {
+  color: var(--text-h);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.exercise-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.workout-header {
+  align-self: center;
+}
+
+.workout-summary {
+  position: relative;
+  display: flex;
+}
+
+.workout-toggle {
+  transition: transform 0.2s ease;
+}
+
+.workout-toggle.is-expanded {
+  transform: rotate(90deg);
+}
+
+.workout-summary-content {
+  padding-left: 2.5rem;
+}
+
+.workout-summary button {
+  cursor: pointer;
+  background: transparent;
+  border: transparent;
+}
