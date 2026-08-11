@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 
 PROJECT_ROOT = Path(__file__).parent.parent # Exits the env file into the migrations folder, then exits the migrations folder into the project root folder.
-APP_DIRECTORY = PROJECT_ROOT / 'Phase1' / 'workapp1.10' # Navigates into the Phase1 folder, then into the workapp1.5 folder.
+APP_DIRECTORY = PROJECT_ROOT / 'Phase1' / 'workapp1.12' # Navigates into the Phase1 folder, then into the workapp1.5 folder.
 sys.path.insert(0, str(APP_DIRECTORY)) # Inserts the workapp1.5 folder into the system path so that we can import modules from it.
 
 # We can now import our models and database configuration from the workapp1.5 folder
