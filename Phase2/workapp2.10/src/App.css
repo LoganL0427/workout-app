@@ -1,0 +1,515 @@
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  margin: 3rem auto;
+  width: calc(100% - 2rem);
+  max-width: 30rem;
+  padding: 2rem;
+  border: 1px solid var(--border);
+  /* var(--value) just sets it to a value defined in a css file. It is not a variable predefined in css. */
+  border-radius: 0.75rem;
+}
+
+.auth-form input {
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.auth-form button {
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font: inherit;
+  /* inherits the font of the rest of the page */
+}
+
+.primary-button, .log-workout-button, .log-body-metric-button {
+  background: var(--accent);
+  color: white;
+}
+
+.primary-button:hover, .log-workout-button:hover, .log-body-metric-button:hover {
+  opacity: 0.9;
+  /* Hover effect without changing the color */
+}
+
+.secondary-button {
+  align-self: center;
+  margin-top: 1rem;
+  /* Allows us to push this button down toward the bottom of the screen */
+  padding: 0.5rem 0.75rem;
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.error-message {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  color: #b91c1c;
+  background: #fee2e2;
+  font-weight: 600;
+  /* Semi bold weight */
+}
+
+.dashboard, .body-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: calc(100% - 2rem);
+  max-width: 48rem;
+  margin: 3rem auto;
+  text-align: left;
+}
+
+.dashboard h1, .body-metrics h1 {
+  align-self: center;
+}
+
+.workout-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  /* repeat(2, ...) means to repeat this column definition twice. 1fr means 1 equal fraction of available space, so each column takes up half of the space */
+  gap: 2rem;
+}
+
+.workout-card, .body-metric-card, .exercise-summary-card {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--code-bg);
+}
+
+.exercise-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.log-workout-button, .log-body-metric-button {
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.logout-button {
+  align-self: flex-start;
+  /* Sets the button in the top left edge of the dashboard */
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text-h);
+  font: inherit;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  background: var(--accent-bg);
+}
+
+.workout-form, .body-metric-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: calc(100% - 2rem);
+  max-width: 40rem;
+  margin: 3rem auto;
+  /* We can't use align-self: center because this form isn't a child inside another flex container */
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  text-align: left;
+}
+
+.exercise-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--code-bg);
+}
+
+.set-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: var(--bg);
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+}
+
+.workout-form button, .body-metric-form button {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font: inherit;
+  cursor: pointer;
+  background: var(--accent-bg);
+}
+
+.workout-form .primary-button, .body-metric-form .primary-button {
+  background: var(--accent);
+  color: white;
+}
+
+.add-button {
+  align-self: flex-start;
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.remove-button {
+  align-self: flex-start;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-color: #fecaca;
+}
+
+.back-button {
+  align-self: flex-start;
+  color: var(--text-h);
+  background: transparent;
+  border-color: var(--border);
+}
+
+.workout-form input, .body-metric-form input {
+  padding: 0.75rem;
+  font-size: 1rem;
+  color: var(--text-h);
+  background: var(--bg);
+  border-color: var(--border);
+  border: 2px solid var(--accent-border);
+  border-radius: 0.75rem;
+}
+
+.workout-form input:focus, .body-metric-form input:focus {
+  outline: 2px solid var(--accent);
+}
+
+.workout-form label, .body-metric-form label {
+  color: var(--text-h);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.exercise-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.workout-header {
+  align-self: center;
+}
+
+.workout-toggle {
+  transition: transform 0.2s ease;
+}
+
+.workout-toggle.is-expanded {
+  transform: rotate(90deg);
+}
+
+.workout-toggle:hover {
+  transform: scale(1.25);
+}
+
+.workout-toggle.is-expanded:hover {
+  transform: rotate(90deg) scale(1.25);
+}
+
+.workout-summary button, .body-metric-card button {
+  cursor: pointer;
+  background: transparent;
+  border: transparent;
+}
+
+.delete-workout, .edit-workout, .delete-body-metric, .edit-body-metric {
+  transition: transform 0.2s ease;
+}
+
+.delete-workout:hover, .edit-workout:hover, .delete-body-metric:hover, .edit-body-metric:hover {
+  transform: scale(1.25);
+}
+
+.workout-summary-buttons, .body-metric-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: .25rem;
+}
+
+.workout-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.app-navigation {
+  display: flex;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  padding: 0.5rem;
+}
+
+.nav-button {
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent-border);
+  border: 1px solid var(--accent-border);
+  padding: 1rem;
+  transition: transform 0.2s ease;
+}
+
+.nav-button:hover {
+  transform: scale(1.1);
+  background: var(--accent-border);
+}
+
+.nav-button.is-active {
+  background: var(--accent);
+  color: white;
+}
+
+.body-metric-content {
+  flex: 1; /* This says to take up all the remaining space in the flexbox (after the buttons) */
+  min-width: 0; /* Allows the items to shrink to allow the content to stay inside of the card rather than wrapping */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* minmax 0 allows a column to shrink if necessary so it can maintain its styling rather than forcing the grid to overflow or wrap. */
+  gap: 0.5rem;
+}
+
+.body-metric-content h2 {
+  text-align: center;
+}
+
+.body-metric-list,
+.exercise-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2rem;
+}
+
+.body-metric-card h2 {
+  grid-column: 1 / -1;
+  /* 1 means start the header at the first column. -1 means end the header at the last column. AKA make the header span the entire card. */
+}
+
+.body-metric-value {
+  display: flex;
+  flex-direction: column;
+}
+
+.body-metric-value span {
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.body-metric-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.trend-chart h2, .progress h2 {
+  text-align: center;
+}
+
+.chart-selector {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.75rem;
+  padding: 0.5rem;
+}
+
+.chart-button {
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent-border);
+  border: 1px solid var(--accent-border);
+  padding: 0.5rem;
+  transition: transform 0.2s ease;
+  font-size: 0.85rem;
+}
+
+.chart-button:hover {
+  transform: scale(1.1);
+  background: var(--accent-border);
+}
+
+.chart-button.is-active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent-border);
+}
+
+.metric-summary {
+  align-self: center;
+  width: calc(100% - 2rem);
+  max-width: 30rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--code-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.metric-summary h2,
+.exercise-summary-card h2 {
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.metric-summary-value,
+.exercise-summary-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.metric-summary-change,
+.exercise-summary-detail {
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 658px) {
+
+  /* For phones, we change workouts from being displayed in two columns to a single column */
+  .workout-list, .body-metric-list, .exercise-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+.progress-search {
+  width: calc(100% - 2rem);
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.search-container {
+  display: flex;
+  width: 100%;
+  gap: 0.5rem;
+}
+
+.search-container input {
+  flex: 1;
+  min-width: 0;
+}
+
+.exercise-suggestions {
+  display: flex;
+  flex-direction: column;
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.exercise-suggestions button {
+  width: 100%;
+}
+
+.search-container input,
+.search-container button {
+  padding: 0.85rem 1rem;
+  font-size: 1rem;
+}
+
+.exercise-suggestions button {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  font-size: 1rem;
+  text-align: left;
+  background: var(--accent);
+  border: 1px solid var(--border);
+}
+
+.exercise-suggestions button:hover{
+  background: var(--accent-bg);
+}
+
+.notice-message {
+  text-align: center;
+  color: var(--text);
+}
+
+.progress-chart {
+  width: calc(100% - 2rem);
+  height: auto;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.progress-chart h2 {
+  text-align: center;
+}
+
+.chart-type-toggle {
+  display: flex;
+  width: fit-content;
+  margin: 1rem auto;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.chart-type-toggle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  background: var(--accent);
+  transition: transform 0.25s ease;
+}
+
+.chart-type-toggle.is-weight::before {
+  transform: translateX(0);
+}
+
+.chart-type-toggle.is-reps::before {
+  transform: translateX(100%);
+}
+
+.progress-chart-button {
+  position: relative;
+  z-index: 1;
+  width: 6rem;
+  padding: 0.6rem 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.progress-chart-button.is-active {
+  color: white;
+}

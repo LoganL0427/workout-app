@@ -1,4 +1,4 @@
-// Added waist measurement to body metrics, selection for different body metric charts, and a dynamic card displaying the most recent updates to said metric.
+// Added Progress tracking
 import { useState } from 'react'
 import './App.css'
 import WorkoutForm from "./components/WorkoutForm"
